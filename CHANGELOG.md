@@ -5,6 +5,14 @@ What is new in each release of Console. A release's notes on GitHub are its sect
 for someone using Console, not for someone reading the code; the commits follow anyway. Releases before 1.0.0-rc.1
 have their notes on their GitHub releases only.
 
+## Unreleased
+
+- **The agent addon no longer crashes iOS apps on a long token.** Since the agent addon came in 1.0.0-rc.1, an iOS
+  app with `console-agent-ui` could stop with `EXC_BAD_ACCESS` once a log held a long secret in JSON — the `idToken`
+  sent at the end of a sign-in, the `accessToken` of a token refresh: masking it overflowed the stack. On desktop a
+  long enough one stopped that log's feed from reaching the agent; Android apps were not affected. Secrets are masked
+  as before, however long.
+
 ## 1.0.0-rc.3 — 2026-11-15
 
 - **An agent can show you the layout problem it found.** The UI inspector's new agent tool `ui_snapshot` takes a PNG
