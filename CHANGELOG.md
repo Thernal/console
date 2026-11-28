@@ -5,7 +5,7 @@ What is new in each release of Console. A release's notes on GitHub are its sect
 for someone using Console, not for someone reading the code; the commits follow anyway. Releases before 1.0.0-rc.1
 have their notes on their GitHub releases only.
 
-## Unreleased
+## 1.0.0-rc.4 — 2026-11-28
 
 - **The agent addon no longer crashes iOS apps on a long token.** Since the agent addon came in 1.0.0-rc.1, an iOS
   app with `console-agent-ui` could stop with `EXC_BAD_ACCESS` once a log held a long secret in JSON — the `idToken`
