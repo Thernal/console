@@ -20,6 +20,9 @@ internal class InspectorSnapshot(
 ) {
     private val frames = HashMap<LayoutInfo, LayoutCoordinates?>()
 
+    /** Whether app content is shown by its layouts because the build carries no composable names for it. */
+    val lacksNames: Boolean = nodes.any { it.isUnderApp && !it.isNamed }
+
     fun nodeByKey(key: Any?): InspectorNode? {
         return idByKey[key]?.let { nodes.getOrNull(it) }
     }
@@ -29,8 +32,12 @@ internal class InspectorSnapshot(
         return idByGroupIdentity[identity]?.let { nodes.getOrNull(it) }
     }
 
-    /** Whether [node] is, or sits inside, one of the inspector's own composables. */
+    /**
+     * Whether [node] is, or sits inside, one of the inspector's own composables. Without names those cannot be told
+     * from the rest of Console's UI, so there everything outside the app counts as its own.
+     */
     fun isInspectorOwn(node: InspectorNode): Boolean {
+        if (!node.isNamed) return !node.isUnderApp
         var current: InspectorNode? = node
         while (current != null) {
             if (isInspectorOwnFile(current.file)) return true

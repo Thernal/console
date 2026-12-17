@@ -38,7 +38,7 @@ internal object InspectorQueries {
             .sortedByDescending { it.second }
             .take(limit)
             .map { (node, count) ->
-                RecompositionEntry(node.id, node.name, node.file, count, InspectorEngine.reasonOf(node.key))
+                RecompositionEntry(node.id, node.label, node.file, count, InspectorEngine.reasonOf(node.key))
             }
     }
 }

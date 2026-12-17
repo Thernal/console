@@ -5,6 +5,19 @@ What is new in each release of Console. A release's notes on GitHub are its sect
 for someone using Console, not for someone reading the code; the commits follow anyway. Releases before 1.0.0-rc.1
 have their notes on their GitHub releases only.
 
+## Unreleased
+
+- **The UI inspector works in a build minified by R8.** R8 deletes the composable names the inspector read the screen
+  by, so in such a build the tree was empty and bounds, labels, the heatmap, counters, picking and measuring drew
+  nothing, without a word of why. Now every layout on screen is shown, named `None` or, on Android, after the text it
+  shows (`"Pay now"`), and all of these work: sizes, padding and distances are the same as with names. Names, source
+  files, parameters and the framework filter are still missing there, and so are composables without a layout of their
+  own; the Inspector tab and the agent's tools say so. Builds that have their names are unchanged.
+- **The same on desktop** when `enableInspectorSourceInformation()` did not run before the window: the screen shows as
+  layouts instead of being left out of the tree.
+- **How to keep the names in a minified build**, for a QA build with Console: one line in the app's build type, in the
+  inspector's README → Builds without names.
+
 ## 1.0.0-rc.4 — 2026-11-28
 
 - **The agent addon no longer crashes iOS apps on a long token.** Since the agent addon came in 1.0.0-rc.1, an iOS

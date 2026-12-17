@@ -19,7 +19,7 @@ releaseImplementation("io.github.thernal:console-inspector-core-noop:<version>")
 
 No code required: the **Inspector** tab appears and the overlay is installed automatically. On JVM desktop, call
 `enableInspectorSourceInformation()` (`io.thernal.console.inspector.ui`) before creating the window, otherwise
-composable names are missing for the root composition.
+composable names are missing for the root composition (see [Builds without names](#builds-without-names)).
 
 ```kotlin
 // Programmatic control, same API in the no-op artifact
@@ -82,6 +82,39 @@ A scope that recomposes before the first tree read counts as its first pass. The
 a Compose version changes it, the read switches itself off and every pass counts, so the numbers include skips again.
 Composition timings only count passes that ran app composables, so the inspector's own UI never inflates them.
 
+### Builds without names
+
+Compose ships R8 rules that delete every composable's name and source file, so an app minified by R8 has none. The
+inspector then works from the layouts alone: every layout on screen is a node, named `None` or, on Android, after the
+text or content description it shows (`"Pay now"`). The tab and the agent tools say that the names are missing.
+
+| Works as usual | Missing |
+|----------------|---------|
+| Bounds, labels, picking, measuring, frame, size, padding and margin, modifiers | Composable names, source files and parameters |
+| Recomposition counts, flashes and the heatmap, on the first layout of the composable that recomposed | Composables without a layout of their own, such as a theme or an effect |
+| Copying the tree, search by the text shown, the agent's tools | The framework filter and `appSourceTags`: every layout of the app is shown |
+
+Names are looked for in each composition on its own. On a desktop app that calls `enableInspectorSourceInformation()`
+too late, the root composition shows layouts and the lists inside it, composed later, show names.
+
+To keep the names in a minified build that carries Console, such as a QA build, leave out the R8 rules of Compose's
+runtime in that build type (Android Gradle plugin 9):
+
+```kotlin
+// build.gradle.kts of the app
+buildTypes {
+    getByName("qa") {
+        isMinifyEnabled = true
+        optimization.keepRules { ignoreFrom("androidx.compose.runtime:runtime-android") }
+    }
+}
+```
+
+The app is still shrunk and obfuscated, only a little larger (about 130 KB of dex in the sample), and the tree is the
+one of a debug build. `-dontobfuscate`, `-dontoptimize` or a `-keep` on `ComposerKt.sourceInformation*` are not enough:
+the rule that deletes the names stays in force. The names and file names of your composables are then readable in the
+APK, so leave the build for the store as it is.
+
 ## Settings
 
 Section **Inspector** (`id = "inspector"`), bound to `ConsoleInspector.config`:
@@ -126,7 +159,8 @@ Every read rebuilds the tree on the main thread first, so it shows the screen as
 a node keeps its id across calls while its composable stays on screen; `ui_tree`, `ui_find` and `ui_node` share them.
 Texts come from the slot table (values that can change, such as a price) and, on Android, from the semantics tree, so
 a literal `Text("Total")` shows there too; on iOS and desktop the semantics tree is internal to Compose and literals
-do not show. Overrides from the actions are not saved. While the inspector is off (`enabled`), lists, dialogs and
+do not show. In a [build without names](#builds-without-names) the nodes are layouts named `None`, and the answers say
+so; `ui_find` still finds them by text and test tag. Overrides from the actions are not saved. While the inspector is off (`enabled`), lists, dialogs and
 other sub-compositions are missing from the tree, and the answers say so.
 
 After changing a padding in `CartRow.kt`, for example: `ui_find("Total")` → `ui_node(id)` shows the new padding;
@@ -168,7 +202,7 @@ the settings section and the agent entries.
 |---------|--------|
 | `host` | `InspectorHost` wraps the app content. Provides `LocalInspectionTables` so Compose hands every sub-composition's slot table to the engine, hands the root composition data over, starts `InspectorEngine.run()` and applies the font scale and layout direction overrides. Its structure never changes with the config, so toggling settings never resets app state. The content sits in a plain `Layout` placed like the `Box` around it, whose draw records one frame into a `GraphicsLayer` when `ContentCapture` asks for it (`ui_snapshot`); `CapturedFrame` scales it and draws the overlay on it. |
 | `engine` | `InspectorEngine`, the single owner of runtime state (snapshot, selection, inspect mode, freeze, counts, flashes, timing) as `StateFlow`s. `run()` launches five loops: observer tracking, event consumption, command consumption, auto-refresh and a 250 ms stats loop that publishes counts and rebuilds the tree when new structure appeared. `InspectorPicker` turns touches into a selection, `PickChain` implements the step-in picking, `InspectorMeasure` holds the ruler state, `InspectorQueries` and `NodeDetailsReader` build what the tab shows. |
-| `engine/tree` | `TreeBuilder` walks the slot tables: every group whose source information names a call becomes an `InspectorNode`, layout nodes attach to their nearest named owner, and recompose scopes are indexed to nodes. `InspectorSnapshot` is the immutable result; `liveBounds()` reads every node's frame from live coordinates, so the overlay follows scrolling and animation without a rebuild. `SourceNaming` decides what is framework, generic or the inspector's own UI. |
+| `engine/tree` | `TreeBuilder` walks the slot tables: every group whose source information names a call becomes an `InspectorNode`, layout nodes attach to their nearest named owner, and recompose scopes are indexed to nodes. In a table without names every layout node becomes an `InspectorNode`, and a scope goes to the first layout inside it. `InspectorSnapshot` is the immutable result; `liveBounds()` reads every node's frame from live coordinates, so the overlay follows scrolling and animation without a rebuild. `SourceNaming` decides what is framework, generic or the inspector's own UI. |
 | `engine/geometry` | `ModifierKind` classifies modifiers (padding, visual, other); `NodeBox` splits a node into frame, margin and padding; `PickRect` lets a touch on a margin pick that node; `NodeDistance` measures gaps and insets. |
 | `engine/recomposition` | `RecompositionObserver` observes every running `Recomposer` and only enqueues events, since callbacks arrive on composition threads. `ScopeSkip` reads the runtime's internal skip flag; `RecompositionCounts` keeps per-scope counts, moves the counts of scopes that left the tree onto their node, and credits hidden framework nodes to the app composable above them. |
 | `overlay` | `InspectorBackdrop` / `InspectorDrawLayer` / `DrawInspectorScene` draw on one `Canvas`, redrawn every frame (`FrameTick`) only while there is something live to draw, capped at 600 nodes and 150 labels. `InspectorCapture` / `InspectorPickLayer` swallow pointer input while inspecting. |
@@ -179,7 +213,8 @@ the settings section and the agent entries.
 ### Keeping the numbers honest
 
 - The engine ignores scopes that belong to the inspector's own overlay files, and does not count composition time for
-  passes that ran no app scope, so its own redraws never feed back into the statistics.
+  passes that ran no app scope, so its own redraws never feed back into the statistics. Without names the overlay
+  cannot be told from the rest of Console's UI, so there it ignores everything outside the app.
 - While the tab is open, unknown scopes do not mark the tree dirty: the tab's own lists would otherwise trigger
   rebuilds in a loop.
 - Automatic rebuilds keep a gap of at least 500 ms, or eight times the last build's duration if that is longer.

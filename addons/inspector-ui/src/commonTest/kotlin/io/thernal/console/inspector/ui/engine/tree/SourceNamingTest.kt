@@ -1,7 +1,9 @@
 package io.thernal.console.inspector.ui.engine.tree
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SourceNamingTest {
@@ -67,5 +69,13 @@ class SourceNamingTest {
         assertTrue(isInspectorOwnFile("InspectorCapture.kt"))
         assertFalse(isInspectorOwnFile("HomeScreen.kt"))
         assertFalse(isInspectorOwnFile(null))
+    }
+
+    @Test
+    fun `a shown text is the first one with something in it on one short line`() {
+        assertNull(shownText(null))
+        assertNull(shownText(listOf("", " ")))
+        assertEquals("Pay now", shownText(listOf(" ", "Pay\nnow")))
+        assertEquals("A title that goes on for…", shownText(listOf("A title that goes on for a while")))
     }
 }

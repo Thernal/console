@@ -16,4 +16,5 @@ internal class InspectorState : ViewState() {
     val ranking = field<List<RecompositionEntry>>(emptyList())
     val timing = field(InspectorTiming())
     val summary = field("")
+    val lacksNames = field(false)
 }

@@ -73,10 +73,11 @@ internal class InspectorViewModel : ViewModel(), StateHolder, IntentHandler<Insp
                 combine(collapsed, query) { keys, text -> keys to text },
             ) { snapshot, counts, selectedKey, config, (collapsedKeys, text) ->
                 val rows = TreeRows.build(snapshot, config.hideFrameworkNodes, collapsedKeys, text, counts, selectedKey)
-                rows to summary(snapshot, rows.size)
-            }.collect { (rows, summary) ->
+                Triple(rows, summary(snapshot, rows.size), snapshot.lacksNames)
+            }.collect { (rows, summary, lacksNames) ->
                 state.rows.set(rows)
                 state.summary.set(summary)
+                state.lacksNames.set(lacksNames)
             }
         }
     }
@@ -108,7 +109,7 @@ internal class InspectorViewModel : ViewModel(), StateHolder, IntentHandler<Insp
     private fun summary(
         snapshot: InspectorSnapshot,
         visibleCount: Int,
-    ): String = "$visibleCount of ${snapshot.nodes.size} composables · " +
+    ): String = "$visibleCount of ${snapshot.nodes.size} ${if (snapshot.lacksNames) "nodes" else "composables"} · " +
         "${snapshot.subCompositionCount} sub-compositions · " +
         "built in ${snapshot.buildMicros.microseconds.inWholeMilliseconds} ms"
 }

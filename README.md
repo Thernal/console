@@ -418,7 +418,8 @@ dependencies {
 ```
 
 No code required: the **Inspector** tab and the dock widget appear automatically. On JVM desktop call
-`enableInspectorSourceInformation()` before creating the window. See
+`enableInspectorSourceInformation()` before creating the window. In a build minified by R8, which deletes composable
+names, the inspector shows the layouts without them; the addon's README says how to keep the names. See
 [`addons/inspector-ui`](addons/inspector-ui/README.md) for every feature, the settings and the architecture.
 
 ---

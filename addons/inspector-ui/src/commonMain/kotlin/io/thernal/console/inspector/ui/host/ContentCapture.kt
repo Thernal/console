@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.LayoutInfo
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.unit.Density
@@ -37,10 +38,16 @@ internal object ContentCapture {
     val isAttached: Boolean
         get() = layer != null
 
+    /** On the host's layout only, so it also marks that layout, see [isHost]. */
+    private val hostMark: Modifier = Modifier.onGloballyPositioned { coordinates = it }
+
     /** Records the host's content into [layer] when a snapshot waits for it; on the host's layout. */
-    val modifier: Modifier = Modifier
-        .onGloballyPositioned { coordinates = it }
-        .drawWithContent { draw(this) }
+    val modifier: Modifier = hostMark.drawWithContent { draw(this) }
+
+    /** Whether [layout] is the host's own. Unlike the host's function name, its modifier is there in every build. */
+    fun isHost(layout: LayoutInfo): Boolean {
+        return runCatching { layout.getModifierInfo() }.getOrDefault(emptyList()).any { it.modifier === hostMark }
+    }
 
     /** What the host provides while it is composed; the overlay is drawn with its [style] and [measurer]. */
     fun attach(

@@ -1,5 +1,16 @@
 package io.thernal.console.inspector.ui.engine.tree
 
+/** Name of a node in a build without composable names. */
+internal const val NO_NAME = "None"
+
+private const val MAX_SHOWN_TEXT = 24
+
+/** The first of [texts] with something in it, on one line and short enough for a label; null for none. */
+internal fun shownText(texts: List<String>?): String? {
+    val text = texts?.firstOrNull { it.isNotBlank() }?.trim()?.replace('\n', ' ') ?: return null
+    return if (text.length > MAX_SHOWN_TEXT) text.take(MAX_SHOWN_TEXT).trimEnd() + "…" else text
+}
+
 internal fun isInspectorOwnFile(file: String?): Boolean {
     return file in inspectorOwnFiles
 }

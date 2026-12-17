@@ -91,8 +91,8 @@ private fun pickLine(
     val selected = snapshot.nodeByKey(selectedKey)
     val anchor = snapshot.nodeByKey(anchorKey)
     val target = selected?.takeIf { it != anchor }
-    val measureText = measureSummary(anchor?.name, target?.name, distanceText(snapshot, anchor, target, density))
-    return PickLine(selected?.name, measureText)
+    val measureText = measureSummary(anchor?.label, target?.label, distanceText(snapshot, anchor, target, density))
+    return PickLine(selected?.label, measureText)
 }
 
 private fun distanceText(

@@ -38,7 +38,7 @@ import io.thernal.console.inspector.ui.overlay.rememberInspectorDrawStyle
  * `Layout` is a generic name, so it adds no node to the inspected tree.
  *
  * The tree builder finds the app content by this function's name (`HOST_NAME` in `TreeBuilder.kt`),
- * so keep the two in sync when renaming it.
+ * so keep the two in sync when renaming it; in a build without names, by [ContentCapture.modifier] on its layout.
  */
 @Composable
 internal fun InspectorHost(content: @Composable () -> Unit) {

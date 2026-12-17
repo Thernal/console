@@ -42,7 +42,7 @@ internal fun DrawScope.drawInspectorScene(
         }
         if (config.showLabels && labelCount < MAX_LABELS) {
             labelCount++
-            drawTag(node.name, bounds.topLeft, alignRight = false, style, measurer)
+            drawTag(node.label, bounds.topLeft, alignRight = false, style, measurer)
         }
     }
     drawPick(scene, liveBounds, style, measurer)
@@ -75,7 +75,7 @@ private fun DrawScope.drawAnchor(
     drawRect(style.anchor.copy(alpha = SELECTION_ALPHA), bounds.topLeft, bounds.size)
     drawRect(style.anchor, bounds.topLeft, bounds.size, style = Stroke(SELECTION_STROKE_PX))
     val tagTop = Offset(bounds.left, bounds.top - tagHeight(style, measurer))
-    drawTag("${node.name} (anchor)", tagTop, alignRight = false, style, measurer)
+    drawTag("${node.label} (anchor)", tagTop, alignRight = false, style, measurer)
 }
 
 private fun tagHeight(
@@ -120,7 +120,7 @@ private fun DrawScope.drawSelection(
     drawRect(style.selection, bounds.topLeft, bounds.size, style = Stroke(SELECTION_STROKE_PX))
     val widthDp = (bounds.width / density).roundToInt()
     val heightDp = (bounds.height / density).roundToInt()
-    val sizeLabel = "${node.name}  $widthDp×$heightDp dp"
+    val sizeLabel = "${node.label}  $widthDp×$heightDp dp"
     drawTag(sizeLabel, Offset(bounds.left, bounds.bottom), alignRight = false, style, measurer)
     if (scene.config.showMeasurements) node.primaryLayout?.let { drawBox(it, style, measurer) }
     if (scene.config.showMeasurements && showsDistances) {

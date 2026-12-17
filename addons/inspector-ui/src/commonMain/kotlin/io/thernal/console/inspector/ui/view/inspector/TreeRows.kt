@@ -18,7 +18,7 @@ internal object TreeRows {
         if (query.isNotBlank()) {
             return rows
                 .filter { (node, _) ->
-                    node.name.contains(query, ignoreCase = true) ||
+                    node.label.contains(query, ignoreCase = true) ||
                         node.file?.contains(query, ignoreCase = true) == true
                 }
                 .map { (node, _) -> model(node, 0, false, false, counts, selectedKey) }
@@ -46,7 +46,7 @@ internal object TreeRows {
     ) = InspectorRowModel(
         id = node.id,
         key = node.key,
-        name = node.name,
+        name = node.label,
         file = node.file,
         isFramework = node.isFramework,
         depth = depth,

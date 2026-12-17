@@ -7,6 +7,7 @@ import io.thernal.console.inspector.ui.engine.InspectorEngine
 import io.thernal.console.inspector.ui.engine.InspectorQueries
 import io.thernal.console.inspector.ui.engine.tree.InspectorNode
 import io.thernal.console.inspector.ui.engine.tree.InspectorSnapshot
+import io.thernal.console.inspector.ui.engine.tree.NO_NAME
 import io.thernal.console.inspector.ui.host.CapturedFrame
 import io.thernal.console.inspector.ui.host.ContentCapture
 import io.thernal.console.inspector.ui.overlay.InspectorDrawScene
@@ -36,10 +37,12 @@ internal fun uiTree(
     val hideFramework = config.hideFrameworkNodes && !framework
     val reader = UiTreeReader(snapshot, hideFramework)
     val lines = selectRows(reader.rows(), query, depth)
-    if (lines.isEmpty()) return "No composable named or in a file like \"$query\"; `ui_find` searches texts too."
+    if (lines.isEmpty()) {
+        return "No composable named or in a file like \"$query\"; `ui_find` searches texts too.${namesHint(snapshot)}"
+    }
     val hidden = if (hideFramework) ", framework nodes hidden (`framework = true` shows them)" else ""
     val header = "${lines.size} of ${snapshot.nodes.size} nodes$hidden. Bounds: x,y w×h in dp, " +
-        "${reader.density} px per dp; ×N: recompositions since the last reset.${offHint(config)}"
+        "${reader.density} px per dp; ×N: recompositions since the last reset.${offHint(config)}${namesHint(snapshot)}"
     return treeText(header, lines, limit)
 }
 
@@ -76,7 +79,10 @@ internal fun uiFind(
             reader.texts(node, ownOnly = true).any { it.contains(query, ignoreCase = true) } ||
             reader.testTags(node).any { it.contains(query, ignoreCase = true) }
     }
-    if (matches.isEmpty()) return "No node's name, file, text or test tag contains \"$query\".${offHint(config)}"
+    if (matches.isEmpty()) {
+        val hints = offHint(config) + namesHint(snapshot)
+        return "No node's name, file, text or test tag contains \"$query\".$hints"
+    }
     val lines = matches.take(limit).map { node ->
         uiLine(reader.line(node, ownTextsOnly = true), indent = false) + reader.insideText(node)
     }
@@ -131,6 +137,7 @@ internal suspend fun drawUiSnapshot(
             "\"inspector\"), so the heatmap and counters show nothing."
     }
     offHint(config).takeIf { it.isNotEmpty() }?.let { notes += it.trim() }
+    namesHint(snapshot).takeIf { it.isNotEmpty() && ids.isNotEmpty() }?.let { notes += it.trim() }
     val size = frame.size
     val drawScale = scale ?: min(1f, SNAPSHOT_LONG_SIDE_PX / max(size.width, size.height).coerceAtLeast(1))
     val scene = InspectorDrawScene(
@@ -195,6 +202,13 @@ private fun refreshed(): InspectorSnapshot? {
     val snapshot = InspectorEngine.snapshot.value
     InspectorAgentIds.retain(snapshot)
     return snapshot.takeIf { it.nodes.isNotEmpty() }
+}
+
+private fun namesHint(snapshot: InspectorSnapshot): String {
+    if (!snapshot.lacksNames) return ""
+    return "\nThis build carries no composable names (R8 drops them when it minifies an app): each node is a layout " +
+        "named $NO_NAME, with no source file or parameters, and framework layouts are not told apart. Find nodes by " +
+        "text or test tag with `ui_find`."
 }
 
 private fun offHint(config: InspectorConfig): String {

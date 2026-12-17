@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.tooling.CompositionData
 import io.thernal.console.inspector.ConsoleInspector
 import io.thernal.console.inspector.InspectorCommand
+import io.thernal.console.inspector.ui.agent.platformSemanticsTexts
 import io.thernal.console.inspector.ui.engine.recomposition.InspectorEvent
 import io.thernal.console.inspector.ui.engine.recomposition.InspectorTiming
 import io.thernal.console.inspector.ui.engine.recomposition.RecompositionCounts
@@ -130,7 +131,11 @@ internal object InspectorEngine {
             rootData?.let { add(it) }
             tables.filterTo(this) { it !== rootData }
         }
-        val built = TreeBuilder.build(sources, ConsoleInspector.config.value.appSourceTags)
+        val built = TreeBuilder.build(
+            tables = sources,
+            appTags = ConsoleInspector.config.value.appSourceTags,
+            readTexts = { runCatching { platformSemanticsTexts() }.getOrDefault(emptyMap()) },
+        )
         tally.retireMissing(_snapshot.value, built)
         tally.markSeen(built.identities())
         _snapshot.value = built

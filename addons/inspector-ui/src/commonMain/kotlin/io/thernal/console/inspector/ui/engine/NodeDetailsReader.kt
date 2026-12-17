@@ -44,9 +44,9 @@ internal object NodeDetailsReader {
         val parent = snapshot.nodes.getOrNull(node.parentId)
         val info = node.group.sourceInfo?.let { parseSourceInformation(it) }
         return NodeDetails(
-            name = node.name,
+            name = node.label,
             definedIn = node.file,
-            parentName = parent?.name,
+            parentName = parent?.label,
             boundsPx = bounds?.let(::formatRect),
             sizePx = bounds?.let { "${it.width.roundToInt()} × ${it.height.roundToInt()} px" },
             sizeDp = bounds?.let { rect -> density?.let { "${dp(rect.width, it)} × ${dp(rect.height, it)} dp" } },
@@ -63,7 +63,7 @@ internal object NodeDetailsReader {
             parameterNames = info?.parameters?.mapNotNull { it.name }.orEmpty(),
             slotValues = node.group.data.take(MAX_SLOT_VALUES).map { shortValue(it) },
             isAnchor = isAnchor,
-            anchorName = anchor?.name,
+            anchorName = anchor?.label,
             distanceFromAnchor = distance,
         )
     }

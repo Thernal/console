@@ -63,13 +63,15 @@ internal fun InspectorTreeNodeRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            DsText(
-                text = row.file.orEmpty(),
-                style = Theme.typography.label02,
-                color = Theme.colors.content04,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            row.file?.let { file ->
+                DsText(
+                    text = file,
+                    style = Theme.typography.label02,
+                    color = Theme.colors.content04,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         if (row.count > 0) {
             DsText(
