@@ -5,7 +5,7 @@ What is new in each release of Console. A release's notes on GitHub are its sect
 for someone using Console, not for someone reading the code; the commits follow anyway. Releases before 1.0.0-rc.1
 have their notes on their GitHub releases only.
 
-## Unreleased
+## 1.0.0-rc.5 — 2026-12-17
 
 - **The UI inspector works in a build minified by R8.** R8 deletes the composable names the inspector read the screen
   by, so in such a build the tree was empty and bounds, labels, the heatmap, counters, picking and measuring drew
